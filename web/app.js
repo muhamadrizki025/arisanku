@@ -33,6 +33,9 @@
       'hero.title': 'Arisan tanpa <em>bandar</em>.',
       'hero.lead': 'Kumpulkan iuran bersama keluarga, kantor, atau warga RT. Uangnya dipegang realm, bukan orang. Pemenang dipilih dengan aturan publik dan pot langsung dibayar di transaksi yang sama.',
       'hero.start': 'Mulai arisan', 'hero.how': 'Cara kerjanya',
+      'k1': 'Semua bayar iuran', 'k1.s': 'Tombol Bayar mengirim tepat sejumlah iuran ke realm.',
+      'k2': 'Realm memegang pot', 'k2.s': 'Tidak ada bandar. Kode realm terbuka dan bisa diaudit.',
+      'k3': 'Pemenang langsung dibayar', 'k3.s': 'Giliran atau kocok. Pot dikirim di transaksi yang sama.',
       'stat.circles': 'arisan dibuat', 'stat.members': 'anggota unik', 'stat.rounds': 'putaran selesai', 'stat.paid': 'dibayar ke pemenang',
       'sec.mine': 'Arisan kamu', 'sec.open': 'Terbuka, ayo gabung', 'sec.running': 'Sedang berjalan', 'sec.finished': 'Selesai',
       'empty.open': 'Belum ada arisan terbuka. Jadilah yang pertama!', 'empty.mine': 'Kamu belum ikut arisan apa pun.',
@@ -127,6 +130,9 @@
       'hero.title': 'Arisan, without the <em>bandar</em>.',
       'hero.lead': 'Save together with family, co-workers or neighbours. The money sits in a realm, not with a person. The winner is picked by a public rule and the pot is paid out in the same transaction.',
       'hero.start': 'Start a circle', 'hero.how': 'How it works',
+      'k1': 'Everyone pays the iuran', 'k1.s': 'The Pay button sends exactly the iuran to the realm.',
+      'k2': 'The realm holds the pot', 'k2.s': 'No organiser. The realm code is open and auditable.',
+      'k3': 'The winner is paid instantly', 'k3.s': 'Fixed turns or a draw. The pot moves in the same transaction.',
       'stat.circles': 'circles created', 'stat.members': 'unique members', 'stat.rounds': 'rounds decided', 'stat.paid': 'paid to winners',
       'sec.mine': 'Your circles', 'sec.open': 'Open, join now', 'sec.running': 'Running', 'sec.finished': 'Finished',
       'empty.open': 'No open circles right now. Start the first one!', 'empty.mine': 'You have not joined a circle yet.',
@@ -491,6 +497,7 @@
         </div>
         <div class="art">${JAR}</div>
       </div>
+      <section class="ksteps">${['k1', 'k2', 'k3'].map((k, i) => `<div class="kstep"><span>${i + 1}</span><div><b>${t(k)}</b><small>${t(k + '.s')}</small></div></div>`).join('')}</section>
       <section class="stats">
         ${S.loaded ? stat(S.count, 'stat.circles') + stat(members.size, 'stat.members') + stat(S.rounds == null ? '—' : S.rounds, 'stat.rounds') + stat(gnot(S.paidOut), 'stat.paid') : Array.from({ length: 4 }, () => '<div class="skel" style="height:78px"></div>').join('')}
       </section>
@@ -585,8 +592,8 @@
       <div class="cgrid">
         <div class="card wheelcard">${wheel(c)}${legend()}</div>
         <div class="grid">
-          <div class="card"><dl class="facts" style="margin:0">${facts.map(([k, v, s]) => `<div><dt>${t(k)}</dt><dd>${v}${s ? `<small>${s}</small>` : ''}</dd></div>`).join('')}</dl></div>
           <div class="card actionbox"><h3 style="margin:0">${t('a.title')}</h3>${act}</div>
+          <div class="card"><dl class="facts" style="margin:0">${facts.map(([k, v, s]) => `<div><dt>${t(k)}</dt><dd>${v}${s ? `<small>${s}</small>` : ''}</dd></div>`).join('')}</dl></div>
         </div>
       </div>
       <div class="grid two" style="margin-top:16px">

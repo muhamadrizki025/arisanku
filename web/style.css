@@ -346,3 +346,20 @@ footer.site small { color: #a89074; }
   .facts dd { font-size: 15.5px; }
 }
 .banner .x { font-size: 18px; text-decoration: none; color: inherit; opacity: .6; }
+
+.mrow .addr { white-space: nowrap; }
+@media (max-width: 520px) {
+  .walletbtn .bal { display: none; }
+  .walletbtn.connected { padding: 8px 10px; font-size: 13px; }
+  .mitem { flex-wrap: wrap; }
+  .mitem .tags { width: 100%; justify-content: flex-start; padding-left: 44px; }
+  .netpill { display: none; }
+}
+html, body { overflow-x: hidden; }
+
+.ksteps { display: grid; gap: 10px; margin-top: 18px; }
+@media (min-width: 760px) { .ksteps { grid-template-columns: repeat(3, 1fr); } }
+.kstep { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 16px; background: linear-gradient(135deg, #5a3418, #7a4a22); color: #f8ead2; }
+.kstep > span { flex: 0 0 30px; height: 30px; border-radius: 50%; background: var(--kunyit); color: #3a2200; font-weight: 800; display: grid; place-items: center; }
+.kstep b { display: block; color: #fff6e2; font-size: 15.5px; }
+.kstep small { color: #e6cfa6; font-size: 13px; line-height: 1.4; display: block; margin-top: 2px; }
