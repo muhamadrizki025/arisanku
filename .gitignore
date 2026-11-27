@@ -1,0 +1,7 @@
+.secrets/
+*.key
+*.mnemonic
+mn-*.txt
+bin/
+*.log
+.DS_Store
