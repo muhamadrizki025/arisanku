@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ArisanKu — arisan tanpa bandar, on Gno.land</title>
+<meta name="description" content="Trustless arisan (rotating savings circles) on Gno.land. The realm holds the pot, picks the winner by a public rule and pays out in the same transaction.">
+<meta name="theme-color" content="#5a3418">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="ArisanKu — arisan tanpa bandar">
+<meta property="og:description" content="Trustless arisan on Gno.land: the realm holds the pot, picks the winner by a public rule and pays out instantly. Join a circle with the Adena wallet.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://muhamadrizki025.github.io/arisanku/web/">
+<meta property="og:image" content="https://muhamadrizki025.github.io/arisanku/web/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/PlusJakartaSans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#/" aria-label="ArisanKu home">
+      <img src="favicon.svg" alt="">
+      <span><b>ArisanKu</b><small data-i18n="tagline">arisan tanpa bandar</small></span>
+    </a>
+    <span class="netpill" id="netpill" title="Gno.land testnet Onyx (onyx-1)"><span class="dot" id="netdot"></span><span id="nettext">onyx-1</span></span>
+    <div class="langtoggle" role="group" aria-label="Language">
+      <button type="button" data-lang="id" aria-pressed="false">ID</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+    <button class="walletbtn" id="walletbtn" type="button"></button>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="Main">
+    <a href="#/" data-nav="home" data-i18n="nav.home">Beranda</a>
+    <a href="#/new" data-nav="new" data-i18n="nav.new">Buat arisan</a>
+    <a href="#/me" data-nav="me" data-i18n="nav.me">Arisanku</a>
+    <a href="#/how" data-nav="how" data-i18n="nav.how">Cara kerja</a>
+  </nav>
+</header>
+
+<div class="wrap" id="banners"></div>
+<main class="wrap" id="app" aria-live="polite"></main>
+
+<footer class="site">
+  <div class="wrap">
+    <div><b style="color:#fff3d6;font-family:var(--serif);font-size:18px">ArisanKu</b> · <span data-i18n="footer.line">arisan tanpa bandar. Semua data dibaca langsung dari realm di Gno.land.</span></div>
+    <div class="links">
+      <a id="lnk-realm" target="_blank" rel="noopener">Realm (gnoweb)</a>
+      <a id="lnk-pkg" target="_blank" rel="noopener">Package p/…/arisan/v0</a>
+      <a id="lnk-scan" target="_blank" rel="noopener">Gnoscan</a>
+      <a href="https://github.com/muhamadrizki025/arisanku" target="_blank" rel="noopener">GitHub (MIT)</a>
+      <a href="https://www.adena.app" target="_blank" rel="noopener">Adena wallet</a>
+      <a href="https://faucet.gno.land" target="_blank" rel="noopener">Onyx faucet</a>
+    </div>
+    <small data-i18n="footer.small">Testnet demo (onyx-1), bukan nasihat keuangan. Dibuat untuk Gnome Tavern Hackathon (Gno.land × DoraHacks).</small>
+  </div>
+</footer>
+<div id="toasts" aria-live="assertive"></div>
+<script src="app.js"></script>
+</body>
+</html>
