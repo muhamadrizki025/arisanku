@@ -3,15 +3,20 @@
  *   reads : abci_query vm/qeval  (CircleCount, CircleJSON, TrustScore, TotalPaidOut)
  *           abci_query vm/qrender (round history and debts tables from Render)
  *   writes: window.adena.DoContract with a /vm.m_call message (Pay/PayDebt attach `send`)
+ * realms: v2 (default, rules 2.0.0) at .../arisanku/v2; the original v1 realm stays
+ *         readable and usable with ?v=1 (it holds the first demo circles).
  */
 'use strict';
 (() => {
+  const REALM_V1 = 'gno.land/r/g19py87s5zn89dm6h2xy7q6la27ckza7f3jdw56y/arisanku';
+  const IS_V1 = new URLSearchParams(location.search).get('v') === '1';
+  const IS_TOUCH = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
   const CFG = {
     chainId: 'onyx-1',
     chainName: 'Gno.land Onyx testnet',
     rpc: 'https://rpc.onyx.testnets.gno.land:443',
     gnoweb: 'https://onyx.testnets.gno.land',
-    pkg: 'gno.land/r/g19py87s5zn89dm6h2xy7q6la27ckza7f3jdw56y/arisanku',
+    pkg: IS_V1 ? REALM_V1 : REALM_V1 + '/v2',
     lib: 'gno.land/p/g19py87s5zn89dm6h2xy7q6la27ckza7f3jdw56y/arisan/v0',
     gasFee: 50000,          // ugnot (onyx gas price is 1ugnot / 1000 gas)
     gasWanted: 30000000,
@@ -39,7 +44,7 @@
       'stat.circles': 'arisan dibuat', 'stat.members': 'anggota unik', 'stat.rounds': 'putaran selesai', 'stat.paid': 'dibayar ke pemenang',
       'sec.mine': 'Arisan kamu', 'sec.open': 'Terbuka, ayo gabung', 'sec.running': 'Sedang berjalan', 'sec.finished': 'Selesai',
       'empty.open': 'Belum ada arisan terbuka. Jadilah yang pertama!', 'empty.mine': 'Kamu belum ikut arisan apa pun.',
-      'st.open': 'Terbuka', 'st.running': 'Berjalan', 'st.finished': 'Selesai', 'st.cancelled': 'Dibatalkan',
+      'st.open': 'Terbuka', 'st.running': 'Berjalan', 'st.finished': 'Selesai', 'st.cancelled': 'Dibatalkan', 'st.closed': 'Ditutup',
       'mode.giliran': 'Giliran', 'mode.kocok': 'Kocok', 'mode.giliran.l': 'Giliran (urutan tetap)', 'mode.kocok.l': 'Kocok (undian acak)',
       'card.per': '/ putaran', 'card.pot': 'pot', 'card.seats': '{a}/{b} kursi', 'card.paid': '{a}/{b} sudah bayar', 'card.done': '{n} pemenang', 'card.you': 'Kamu ikut',
       'card.round': 'putaran {a}/{b}',
@@ -65,10 +70,13 @@
       'h.next': 'Giliran berikutnya: {n} (asal sudah bayar dan tidak berutang).',
       'h.kocok': 'Kandidat undian: anggota yang sudah bayar, belum pernah dapat, dan tidak berutang.',
       'h.cancelled': 'Arisan ini dibatalkan sebelum mulai. Tidak ada dana yang ditahan.',
+      'h.closed': 'Arisan ini ditutup: 3 putaran berturut-turut tidak ada anggota yang belum dapat yang membayar. Semua iuran sudah dikembalikan; utang yang tersisa tetap bisa dilunasi.',
+      'v1.banner': 'Kamu melihat realm v1 (arsip demo pertama).', 'v1.banner.t': 'Arisan baru dibuat di realm v2 dengan aturan yang lebih aman.', 'v1.go2': 'Buka v2',
+      'v1.card': 'Arsip realm v1', 'v1.card.t': '4 arisan demo pertama (58 transaksi, 24 GNOT dibayar) ada di realm v1 yang tetap aktif.', 'v1.open': 'Lihat arsip v1',
       'alt': 'atau lakukan lewat gnoweb', 'readonly': 'Tanpa dompet? Kamu tetap bisa melihat semuanya.',
       's.members': 'Anggota', 's.history': 'Riwayat putaran', 's.debts': 'Utang (debts)', 's.share': 'Ajak teman', 's.data': 'Data on-chain',
       'm.you': 'kamu', 'm.paid': 'sudah bayar', 'm.unpaid': 'belum bayar', 'm.won': 'dapat P{r}', 'm.debt': '{n} utang', 'm.trust': 'skor amanah',
-      'hist.won': '<b>{n}</b> menerima <b>{p}</b>', 'hist.roll': 'Tidak ada yang berhak menang: iuran dikembalikan, putaran diulang',
+      'hist.won': '<b>{n}</b> menerima <b>{p}</b>', 'hist.netted': '({x} langsung melunasi utangnya)', 'hist.roll': 'Tidak ada yang berhak menang: iuran dikembalikan, putaran diulang',
       'hist.sub': '{paid} membayar · tidak bayar: {missed} · blok {b}', 'hist.none': 'Belum ada putaran yang diundi.',
       'debt.row': '<b>{d}</b> berutang <b>{x}</b> ke <b>{c}</b> (putaran {r})', 'debt.settled': 'lunas', 'debt.none': 'Tidak ada utang. Semua tertib!',
       'debt.note': 'Iuran yang terlewat menjadi utang langsung ke pemenang putaran itu. Siapa saja boleh melunasi (misalnya keluarga).',
@@ -93,7 +101,7 @@
       'tx.wait': 'Konfirmasi transaksi <b>{f}</b> di Adena…', 'tx.ok': '<b>{f}</b> berhasil di blok {h}.', 'tx.view': 'Lihat di Gnoscan', 'tx.fail': 'Transaksi gagal: {e}',
       'win.title': '{n} menang!', 'win.body': 'Pot <b>{p}</b> langsung dikirim realm ke dompet pemenang di transaksi yang sama.', 'win.ok': 'Mantap!',
       'roll.toast': 'Tidak ada yang berhak menang. Iuran dikembalikan, putaran diulang.',
-      'b.noadena': 'Mode baca saja', 'b.noadena.t': 'Pasang dompet Adena (dan ambil GNOT testnet gratis dari faucet) untuk gabung, bayar, dan mengundi.', 'b.install': 'Pasang Adena',
+      'b.noadena': 'Mode baca saja', 'b.noadena.t': 'Pasang dompet Adena (dan ambil GNOT testnet gratis dari faucet) untuk gabung, bayar, dan mengundi.', 'b.install': 'Pasang Adena', 'b.noadena.m': 'Adena saat ini berupa ekstensi browser di laptop/PC. Di HP kamu bisa melihat semuanya; untuk gabung dan bayar, buka link ini di laptop dengan Adena (dan ambil GNOT testnet gratis dari faucet).', 'b.copy': 'Salin link',
       'b.net': 'Dompet tidak di jaringan onyx-1', 'b.net.t': 'ArisanKu berjalan di Gno.land testnet Onyx.', 'b.switch': 'Ganti ke onyx-1',
       'b.rpc': 'Tidak bisa menghubungi RPC Gno.land', 'b.rpc.t': 'Mencoba lagi otomatis…',
       'install.title': 'Pasang dompet Adena', 'install.body': 'ArisanKu memakai Adena, dompet untuk Gno.land. Setelah dipasang: buat akun, pilih jaringan Onyx (onyx-1), ambil GNOT testnet dari faucet, lalu muat ulang halaman ini.', 'install.go': 'Buka adena.app', 'install.faucet': 'Faucet Onyx', 'close': 'Tutup',
@@ -108,7 +116,7 @@
       'how.s1': '<b>Buat atau gabung arisan.</b> Tentukan iuran, jumlah anggota, lama putaran, dan cara undi. Arisan mulai sendiri saat kursi penuh.',
       'how.s2': '<b>Bayar iuran.</b> Tombol Bayar mengirim tepat sejumlah iuran ke realm. Realm yang memegang, bukan orang.',
       'how.s3': '<b>Undi.</b> Saat semua sudah bayar atau batas bayar lewat, siapa saja boleh menekan Undi. Pemenang menerima pot di transaksi yang sama.',
-      'how.s4': '<b>Yang telat tidak menghambat.</b> Iuran yang terlewat menjadi utang publik ke pemenang. Yang berutang tidak bisa menang sampai lunas.',
+      'how.s4': '<b>Yang telat tidak menghambat.</b> Iuran yang terlewat menjadi utang publik ke pemenang. Yang tidak berutang menang lebih dulu; kalau yang berutang akhirnya menang, pot melunasi utangnya dulu ke pemberi utang, sisanya untuk dia. Arisan selalu bisa selesai.',
       'how.s5': '<b>Selesai.</b> Setelah N putaran, setiap anggota sudah dapat tepat sekali. Reputasi tiap alamat tercatat on-chain.',
       'how.cmp': 'Arisan biasa vs ArisanKu',
       'how.c.h1': '', 'how.c.h2': 'Arisan biasa', 'how.c.h3': 'ArisanKu',
@@ -136,7 +144,7 @@
       'stat.circles': 'circles created', 'stat.members': 'unique members', 'stat.rounds': 'rounds decided', 'stat.paid': 'paid to winners',
       'sec.mine': 'Your circles', 'sec.open': 'Open, join now', 'sec.running': 'Running', 'sec.finished': 'Finished',
       'empty.open': 'No open circles right now. Start the first one!', 'empty.mine': 'You have not joined a circle yet.',
-      'st.open': 'Open', 'st.running': 'Running', 'st.finished': 'Finished', 'st.cancelled': 'Cancelled',
+      'st.open': 'Open', 'st.running': 'Running', 'st.finished': 'Finished', 'st.cancelled': 'Cancelled', 'st.closed': 'Closed',
       'mode.giliran': 'Giliran', 'mode.kocok': 'Kocok', 'mode.giliran.l': 'Giliran (fixed turns)', 'mode.kocok.l': 'Kocok (random draw)',
       'card.per': '/ round', 'card.pot': 'pot', 'card.seats': '{a}/{b} seats', 'card.paid': '{a}/{b} paid', 'card.done': '{n} winners', 'card.you': 'You\'re in',
       'card.round': 'round {a}/{b}',
@@ -162,10 +170,13 @@
       'h.next': 'Next in turn: {n} (if they paid and have no debt).',
       'h.kocok': 'Draw candidates: members who paid, have not won yet and have no open debt.',
       'h.cancelled': 'This circle was cancelled before it started. No funds were held.',
+      'h.closed': 'This circle was closed: for 3 rounds in a row no member still waiting for a turn paid. Every payment was refunded; any open debts can still be settled.',
+      'v1.banner': 'You are viewing the v1 realm (the first demo archive).', 'v1.banner.t': 'New circles are created on the v2 realm, which has safer rules.', 'v1.go2': 'Open v2',
+      'v1.card': 'v1 realm archive', 'v1.card.t': 'The first 4 demo circles (58 transactions, 24 GNOT paid out) live on the v1 realm, which stays live.', 'v1.open': 'Open the v1 archive',
       'alt': 'or do it in gnoweb', 'readonly': 'No wallet? You can still see everything.',
       's.members': 'Members', 's.history': 'Round history', 's.debts': 'Debts (utang)', 's.share': 'Invite friends', 's.data': 'On-chain data',
       'm.you': 'you', 'm.paid': 'paid', 'm.unpaid': 'not paid', 'm.won': 'won R{r}', 'm.debt': '{n} debt', 'm.trust': 'trust score',
-      'hist.won': '<b>{n}</b> received <b>{p}</b>', 'hist.roll': 'Nobody was eligible: payers refunded, round repeated',
+      'hist.won': '<b>{n}</b> received <b>{p}</b>', 'hist.netted': '({x} of it paid off their debts)', 'hist.roll': 'Nobody was eligible: payers refunded, round repeated',
       'hist.sub': '{paid} paid · missed: {missed} · block {b}', 'hist.none': 'No round has been decided yet.',
       'debt.row': '<b>{d}</b> owes <b>{x}</b> to <b>{c}</b> (round {r})', 'debt.settled': 'settled', 'debt.none': 'No debts. Everyone paid on time!',
       'debt.note': 'A missed iuran becomes a debt owed straight to that round\'s winner. Anyone can settle it (family often does).',
@@ -190,7 +201,7 @@
       'tx.wait': 'Confirm <b>{f}</b> in Adena…', 'tx.ok': '<b>{f}</b> confirmed in block {h}.', 'tx.view': 'View on Gnoscan', 'tx.fail': 'Transaction failed: {e}',
       'win.title': '{n} wins!', 'win.body': 'The realm sent the <b>{p}</b> pot straight to the winner\'s wallet in the same transaction.', 'win.ok': 'Nice!',
       'roll.toast': 'Nobody was eligible. Payers were refunded and the round repeats.',
-      'b.noadena': 'Read-only mode', 'b.noadena.t': 'Install the Adena wallet (and get free testnet GNOT from the faucet) to join, pay and draw.', 'b.install': 'Get Adena',
+      'b.noadena': 'Read-only mode', 'b.noadena.t': 'Install the Adena wallet (and get free testnet GNOT from the faucet) to join, pay and draw.', 'b.install': 'Get Adena', 'b.noadena.m': 'Adena is a desktop browser extension for now. You can see everything on your phone; to join and pay, open this link on a laptop with Adena (and get free testnet GNOT from the faucet).', 'b.copy': 'Copy link',
       'b.net': 'Your wallet is not on onyx-1', 'b.net.t': 'ArisanKu runs on the Gno.land Onyx testnet.', 'b.switch': 'Switch to onyx-1',
       'b.rpc': 'Can\'t reach the Gno.land RPC', 'b.rpc.t': 'Retrying automatically…',
       'install.title': 'Install the Adena wallet', 'install.body': 'ArisanKu uses Adena, the wallet for Gno.land. Once installed: create an account, pick the Onyx network (onyx-1), get testnet GNOT from the faucet, then reload this page.', 'install.go': 'Open adena.app', 'install.faucet': 'Onyx faucet', 'close': 'Close',
@@ -205,7 +216,7 @@
       'how.s1': '<b>Start or join a circle.</b> Pick the iuran, the number of members, the round length and the winner rule. It starts by itself when full.',
       'how.s2': '<b>Pay your iuran.</b> The Pay button sends exactly the iuran to the realm. The realm holds it, not a person.',
       'how.s3': '<b>Draw.</b> Once everyone has paid or the deadline has passed, anyone can press Draw. The winner receives the pot in that same transaction.',
-      'how.s4': '<b>Late payers can\'t stall the group.</b> A missed iuran becomes a public debt owed to the winner, and the debtor can\'t win until it\'s settled.',
+      'how.s4': '<b>Late payers can\'t stall the group.</b> A missed iuran becomes a public debt owed to the winner. Debt-free members win first; if a debtor wins later, the pot pays their debts to the creditors before they get the rest, so every circle can finish.',
       'how.s5': '<b>Done.</b> After N rounds every member has won exactly once. Every address keeps an on-chain reputation.',
       'how.cmp': 'Classic arisan vs ArisanKu',
       'how.c.h1': '', 'how.c.h2': 'Classic arisan', 'how.c.h3': 'ArisanKu',
@@ -347,7 +358,7 @@
     try {
       const md = await qrender('circle/' + id);
       const history = tableAfter(md, '### Round history').map((r) => ({
-        round: num(r[0]), roll: !r[1].includes('🏆'), winner: r[1].replace('🏆', '').trim(), pot: gnotToU(r[2]), paid: r[3], missed: r[4], block: r[5].replace('#', ''),
+        round: num(r[0]), roll: !r[1].includes('🏆'), winner: r[1].replace('🏆', '').replace(/\s*\(.*of it settled their debts\)/, '').trim(), netted: gnotToU((r[1].match(/\(([\d.]+) GNOT of it settled/) || [])[1] || 0), pot: gnotToU(r[2]), paid: r[3], missed: r[4], block: r[5].replace('#', ''),
       }));
       const debts = tableAfter(md, '### Utang').map((r) => ({
         id: num(r[0]), round: num(r[1]), debtor: r[2], creditor: r[3], amount: gnotToU(r[4]), settled: /settled/.test(r[5]),
@@ -448,6 +459,7 @@
     if (c.status === 'open') foot = `<div class="bar"><i style="width:${(100 * c.members.length / c.size).toFixed(0)}%"></i></div><span class="small">${t('card.seats', { a: c.members.length, b: c.size })}</span>`;
     else if (c.status === 'running') foot = `<div class="bar gold"><i style="width:${(100 * paidCount(c) / c.size).toFixed(0)}%"></i></div><span class="small">${t('card.paid', { a: paidCount(c), b: c.size })}</span>`;
     else if (c.status === 'finished') foot = `<span class="small">✅ ${t('card.done', { n: winners(c) })}</span>`;
+    else if (c.status === 'closed') foot = `<span class="small">🔒 ${t('st.closed')} · ${t('card.done', { n: winners(c) })}</span>`;
     return `<a class="card ccard" href="#/c/${c.id}">
       <div class="mini">${wheel(c, { mini: true })}</div>
       <div class="body">
@@ -506,8 +518,9 @@
         <div class="boards">
         ${sec('sec.open', by('open'), 'empty.open')}
         ${sec('sec.running', by('running'))}
-        ${sec('sec.finished', by('finished'))}
-        </div>`}`;
+        ${sec('sec.finished', cs.filter((c) => c.status === 'finished' || c.status === 'closed'))}
+        </div>
+        ${IS_V1 ? '' : `<section class="card pad v1card"><h3>🗂️ ${t('v1.card')}</h3><p class="muted">${t('v1.card.t')}</p><a class="btn btn-ghost btn-sm" href="?v=1#/">${t('v1.open')} →</a></section>`}`}`;
   }
 
   function viewCircle(id) {
@@ -562,6 +575,8 @@
       if (!S.wallet.addr) act += `<div class="gnoweb-alt">${t('readonly')}</div>`;
     } else if (c.status === 'finished') {
       act += `<div class="hint good">🎉 ${t('h.finished')}</div>`;
+    } else if (c.status === 'closed') {
+      act += `<div class="hint">🔒 ${t('h.closed')}</div>`;
     } else {
       act += `<div class="hint">${t('h.cancelled')}</div>`;
     }
@@ -580,10 +595,10 @@
         <div class="tags">${tags.join('')}</div></div>`;
     }).join('') + (c.status === 'open' ? Array.from({ length: c.size - c.members.length }, (_, k) => `<div class="mitem" style="border-style:dashed;background:transparent"><span class="avatar" style="background:#d9c7aa">${c.members.length + k + 1}</span><div class="grow muted">${t('lg.empty')}</div></div>`).join('') : '');
 
-    const hist = det.history.length ? `<ol class="timeline">${det.history.map((h) => `<li><span class="rbadge ${h.roll ? 'roll' : ''}">R${h.round}</span><div class="txt">${h.roll ? t('hist.roll') : t('hist.won', { n: esc(h.winner), p: gnot(h.pot) })}<div class="sub">${t('hist.sub', { paid: esc(h.paid), missed: esc(h.missed), b: esc(h.block) })}</div></div></li>`).join('')}</ol>` : `<div class="empty">${t('hist.none')}</div>`;
+    const hist = det.history.length ? `<ol class="timeline">${det.history.map((h) => `<li><span class="rbadge ${h.roll ? 'roll' : ''}">R${h.round}</span><div class="txt">${h.roll ? t('hist.roll') : t('hist.won', { n: esc(h.winner), p: gnot(h.pot) })}${h.netted ? ' ' + t('hist.netted', { x: gnot(h.netted) }) : ''}<div class="sub">${t('hist.sub', { paid: esc(h.paid), missed: esc(h.missed), b: esc(h.block) })}</div></div></li>`).join('')}</ol>` : `<div class="empty">${t('hist.none')}</div>`;
     const debts = det.debts.length ? `<ol class="timeline">${det.debts.map((d) => `<li><span class="rbadge" style="background:${d.settled ? 'var(--daun-bg)' : 'var(--cabai-bg)'};color:${d.settled ? 'var(--daun)' : 'var(--cabai)'}">#${d.id}</span><div class="txt">${t('debt.row', { d: esc(d.debtor), x: gnot(d.amount), c: esc(d.creditor), r: d.round })}<div class="sub">${d.settled ? '✅ ' + t('debt.settled') : `<button class="btn btn-sm btn-red" data-act="settle" data-debt="${d.id}" data-amount="${d.amount}">${t('a.settleFor')}</button> <a href="${esc(txURL('PayDebt', { debtID: d.id }, d.amount + 'ugnot'))}" target="_blank" rel="noopener">gnoweb ↗</a>`}</div></div></li>`).join('')}</ol>` : `<div class="empty">${t('debt.none')}</div>`;
 
-    const url = location.origin + location.pathname + '#/c/' + c.id;
+    const url = location.origin + location.pathname + location.search + '#/c/' + c.id;
     const msg = t('share.msg', { n: c.name, x: gnot(c.contribution_ugnot), s: c.size, m: t('mode.' + c.mode.toLowerCase()) + ', ' + periodLabel(c.period_seconds), u: url });
 
     app().innerHTML = `
@@ -910,10 +925,12 @@
   }
   function renderBanners() {
     let h = '';
+    if (IS_V1) h += `<div class="banner"><span class="ico">🗂️</span><div><b>${t('v1.banner')}</b> ${t('v1.banner.t')}</div><a class="btn btn-sm btn-gold" href="${location.pathname}#/">${t('v1.go2')} →</a></div>`;
     if (!S.online) h += `<div class="banner err"><span class="ico">📡</span><div><b>${t('b.rpc')}</b>${t('b.rpc.t')}</div></div>`;
-    if (!window.adena && localStorage.getItem('ak.hideRO') !== '1') h += `<div class="banner"><span class="ico">👀</span><div><b>${t('b.noadena')}</b>${t('b.noadena.t')}</div><a class="btn btn-sm btn-gold" href="https://www.adena.app" target="_blank" rel="noopener">${t('b.install')} ↗</a><button class="x linkish" data-hide-ro aria-label="${t('close')}">×</button></div>`;
+    if (!window.adena && localStorage.getItem('ak.hideRO') !== '1') h += `<div class="banner"><span class="ico">👀</span><div><b>${t('b.noadena')}</b>${t(IS_TOUCH ? 'b.noadena.m' : 'b.noadena.t')}</div>${IS_TOUCH ? `<button class="btn btn-sm btn-ghost" data-copy-link>🔗 ${t('b.copy')}</button>` : ''}<a class="btn btn-sm btn-gold" href="https://www.adena.app" target="_blank" rel="noopener">${t('b.install')} ↗</a><button class="x linkish" data-hide-ro aria-label="${t('close')}">×</button></div>`;
     if (S.wallet.addr && S.wallet.chain && S.wallet.chain !== CFG.chainId) h += `<div class="banner warn"><span class="ico">🔀</span><div><b>${t('b.net')}</b>${t('b.net.t')}</div><button class="btn btn-sm btn-gold" data-switch>${t('b.switch')}</button></div>`;
     $('#banners').innerHTML = h;
+    const cp = $('[data-copy-link]'); if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(location.href); toast('ok', t('b.copy') + ' ✓'); } catch (e) { toast('err', esc(location.href)); } };
     const hide = $('[data-hide-ro]'); if (hide) hide.onclick = () => { localStorage.setItem('ak.hideRO', '1'); renderBanners(); };
     const sw = $('[data-switch]'); if (sw) sw.onclick = async () => { try { await ensureNetwork(); } catch (e) { toast('err', esc(e.message)); } };
   }
