@@ -3,17 +3,36 @@
 **Trustless rotating savings circles on Gno.land.** The realm holds the pot, picks the winner by a public rule and pays out in the same transaction, so nobody has to trust an organiser with the group's money.
 
 [![Web app](https://img.shields.io/badge/web%20app-live-e9a12b)](https://muhamadrizki025.github.io/arisanku/)
-[![Live on Gno.land testnet](https://img.shields.io/badge/realm-onyx--1%20testnet-2f9e6b)](https://onyx.testnets.gno.land/r/g19py87s5zn89dm6h2xy7q6la27ckza7f3jdw56y/arisanku)
-[![tests](https://img.shields.io/badge/gno%20test-17%20passing-2f9e6b)](#how-to-test)
+[![Live on Gno.land testnet](https://img.shields.io/badge/realm%20v2-onyx--1%20testnet-2f9e6b)](https://onyx.testnets.gno.land/r/g19py87s5zn89dm6h2xy7q6la27ckza7f3jdw56y/arisanku/v2)
+[![tests](https://img.shields.io/badge/gno%20test-34%20passing-2f9e6b)](#how-to-test)
+[![demo video](https://img.shields.io/badge/demo-YouTube-c2412d)](https://youtu.be/RzL54oQrcdE)
 [![lint](https://img.shields.io/badge/gno%20lint-clean-2f9e6b)](#how-to-test)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 > Built for the **Gnome Tavern Hackathon** (Gno.land × DoraHacks).
 > 📱 **Web app (mobile-first, ID/EN, Adena wallet):** https://muhamadrizki025.github.io/arisanku/
-> 🔗 **Realm in gnoweb:** https://onyx.testnets.gno.land/r/g19py87s5zn89dm6h2xy7q6la27ckza7f3jdw56y/arisanku
-> 🎬 **Demo video (1:57, captioned, no voice):** [`docs/arisanku-demo.mp4`](docs/arisanku-demo.mp4), also on the DoraHacks BUIDL page
+> 🔗 **Realm in gnoweb:** https://onyx.testnets.gno.land/r/g19py87s5zn89dm6h2xy7q6la27ckza7f3jdw56y/arisanku/v2 (v2, current rules) · https://onyx.testnets.gno.land/r/g19py87s5zn89dm6h2xy7q6la27ckza7f3jdw56y/arisanku (v1, the originally submitted realm, still live and unchanged)
+> 🎬 **Demo video (1:57, captioned, no voice):** https://youtu.be/RzL54oQrcdE (also in the repo: [`docs/arisanku-demo.mp4`](docs/arisanku-demo.mp4))
+> 🇮🇩 **Ajak teman ikut arisan di testnet:** [docs/JOIN_GUIDE_ID.md](docs/JOIN_GUIDE_ID.md)
 
 <p align="center"><img src="docs/screenshots/web-01-home.png" width="760" alt="The ArisanKu web app home page: live stats read from the realm and open, running and finished circles"></p>
+
+## ⏱️ 60-second tour for judges
+
+1. **Open the app** → https://muhamadrizki025.github.io/arisanku/web/ (no wallet needed to look around; toggle ID/EN top-right).
+2. **See a finished circle where a debtor still got paid fairly** → [v2 circle #1 "Arisan Netting Demo"](https://muhamadrizki025.github.io/arisanku/web/#/c/1): Budi missed round 1, still won round 3, and the realm paid his 0.2 GNOT debt to Rizki out of the pot in the same transaction.
+3. **See a circle that could never finish in v1 end cleanly** → [v2 circle #2 "Arisan Ghost Seat"](https://muhamadrizki025.github.io/arisanku/web/#/c/2): the last seat stopped paying; after 3 refunded rounds the circle closed with nothing left in escrow.
+4. **Join a real circle** → [v2 circle #3 "Arisan Teman Rizki"](https://muhamadrizki025.github.io/arisanku/web/#/c/3) with [Adena](https://adena.app) + [faucet GNOT](https://faucet.gno.land) (or from gnoweb: [`$help`](https://onyx.testnets.gno.land/r/g19py87s5zn89dm6h2xy7q6la27ckza7f3jdw56y/arisanku/v2$help&func=Join&circleID=3)).
+5. **Check the code is what runs** → [realm source on chain](https://onyx.testnets.gno.land/r/g19py87s5zn89dm6h2xy7q6la27ckza7f3jdw56y/arisanku/v2$source) · `gno test ./...` → 34 passing ([how](#how-to-test)).
+
+| Hackathon requirement | Where |
+|---|---|
+| Live deployment on Gno.land testnet | realm v2 [`r/…/arisanku/v2`](https://onyx.testnets.gno.land/r/g19py87s5zn89dm6h2xy7q6la27ckza7f3jdw56y/arisanku/v2) · realm v1 [`r/…/arisanku`](https://onyx.testnets.gno.land/r/g19py87s5zn89dm6h2xy7q6la27ckza7f3jdw56y/arisanku) · package [`p/…/arisan/v0`](https://onyx.testnets.gno.land/p/g19py87s5zn89dm6h2xy7q6la27ckza7f3jdw56y/arisan/v0) on `onyx-1` |
+| Public code repository | this repo (MIT) |
+| Genuine Gno component | a realm holding native GNOT escrow + a stateless reusable package |
+| README: what it does, how to use it | this file · [quick start](#try-it-in-2-minutes) · [gnokey cheat-sheet](#gnokey-cheat-sheet) |
+| Demo video | https://youtu.be/RzL54oQrcdE |
+| Real usage | 85 successful testnet transactions from our 5 demo wallets, plus the first outside wallet joining circle #3 on v1 (`g1yuds…hvdy`) |
 
 ---
 
@@ -22,12 +41,13 @@
 - [What is an arisan?](#what-is-an-arisan)
 - [The problem: the *bandar*](#the-problem-the-bandar)
 - [What ArisanKu does](#what-arisanku-does)
+- [What's new in v2](#whats-new-in-v2)
 - [Live deployment](#live-deployment)
 - [The web app](#the-web-app)
 - [Screenshots (gnoweb)](#screenshots-gnoweb)
 - [Try it in 2 minutes](#try-it-in-2-minutes)
 - [Architecture](#architecture)
-- [Security notes](#security-notes)
+- [Security and threat model](#security-and-threat-model)
 - [How to test](#how-to-test)
 - [gnokey cheat-sheet](#gnokey-cheat-sheet)
 - [Roadmap](#roadmap)
@@ -55,13 +75,13 @@ ArisanKu replaces the bandar with a Gno realm:
 | Who picks the winner | the bandar shakes a jar | a public rule: **Giliran** (fixed turns) or **Kocok** (auditable on-chain draw) |
 | Payout | whenever the bandar hands it over | in the **same transaction** that decides the round |
 | Someone doesn't pay | the round stalls, arguments | after the deadline anyone calls **Draw**; the missed payment becomes a public **utang** (debt) owed straight to that round's winner |
-| Winner stops paying | common, hard to chase | members with an open debt **cannot win** until it's settled; anyone (family) can settle for them |
-| Nobody eligible | — | every payer is **refunded** and the round repeats: funds never get stuck |
+| Winner stops paying | common, hard to chase | debt-free members **win first**; a debtor only wins when nobody else who paid is left, and then the **pot pays their debts first**. Anyone (family) can settle a debt any time |
+| Nobody eligible | — | every payer is **refunded** and the round repeats; after **3** such rounds the circle **closes**. Funds never get stuck and every circle ends |
 | Reputation | word of mouth | a portable **trust score** per address across every circle |
 
 **Features**
 
-- **Two winner modes.** *Giliran*: the earliest-joined eligible member wins, fully predictable. *Kocok*: winner drawn among eligible members from entropy mixed by every join, payment and the draw itself (SHA-256, length-prefixed, auditable).
+- **Two winner modes.** *Giliran*: the earliest-joined eligible member wins, fully predictable. *Kocok*: winner drawn among eligible members from entropy mixed by the circle's creation, every join and every payment (SHA-256, length-prefixed, auditable). In v2 the result no longer depends on who calls `Draw` or when.
 - **Deadlines that can't be stalled.** Each round has a period (1 minute to 31 days). Draw opens when everyone has paid *or* the deadline has passed.
 - **Debt to the winner, not to the house.** A missed contribution is recorded as a `Debt{Debtor, Creditor, Amount}`; `PayDebt` forwards the coins directly to the creditor.
 - **Portable reputation.** On-time, late, missed, settled, wins, contributed, received. The score starts at 50: +5 on-time, +2 late, +4 settled debt, −15 missed (clamped 0–100). Readable by any realm through `TrustScore(addr)`.
@@ -70,27 +90,56 @@ ArisanKu replaces the bandar with a Gno realm:
 - **Composable.** A stateless, reusable package `p/…/arisan/v0` (modes, entropy, winner picking, formatting, SVG wheel) plus read APIs (`CircleJSON`, `TrustScore`, `CircleCount`, `TotalPaidOut`) and events (`CircleCreated`, `Joined`, `Paid`, `Drawn`, `DebtRecorded`, `DebtSettled`, `RoundRolledOver`, `Finished`, …) for wallets, bots and other realms.
 - **Circle lifecycle:** `CreateCircle → Join … (auto-start when full, or Start) → each round: Pay × N → Draw → … → Finished`. `Leave` and `Cancel` are possible before the start (no funds are held then).
 
+## What's new in v2
+
+A strict self-review of the submitted realm (v1) found three real issues. They are fixed in [`r/arisanku/v2`](r/arisanku/v2), deployed to a **new path** so the submitted v1 realm, its history and the circle an outside user joined stay exactly as they were.
+
+| # | Issue in v1 | Fix in v2 | Proof |
+|---|---|---|---|
+| 1 | **Liveness.** If every member still waiting for a turn had an open debt, each round was refunded and repeated forever. | Debt-free payers still win first. If none paid, an indebted payer can win and the **pot settles their debts in this circle first** (oldest first), the rest goes to them. If no member still waiting for a turn pays for `MaxRollovers` = 3 rounds in a row, the circle is **closed** (status `closed`). | `TestIndebtedLastMemberWinsWithNetting`, `TestNettingSeveralDebts`, `TestRefundRollsBackReputationAndCloses`; on chain: v2 circles #1 and #2 |
+| 2 | **Reputation farming.** A refunded payment still counted as on-time (+5 trust). | Refunds reverse the on-time / late counter (`Member.PaidLate` remembers which). | `TestRefundRollsBackReputationAndCloses`, `TestLatePaymentCountsAsLate` |
+| 3 | **Draw grinding.** The Kocok seed mixed the `Draw` call's own height and time, so whoever called `Draw` could wait for a block that favoured them. | The draw seed is fixed by the circle's history (joins, payments, earlier draws). Anyone can predict the winner once the round is ready, and nobody can change it by calling later. | `TestKocokSeedIgnoresDrawCaller` |
+
+Also new: `RulesVersion()` read API, `rollovers` in `CircleJSON`, a `Closed` event, netted amounts in the round history, 17 new tests (34 in total), and a solvency check (`realm balance == sum of pots held`) after every money-moving step in the new tests.
+
+The web app now talks to **v2 by default**. The v1 circles stay one tap away: the home page links the **v1 archive** (`?v=1`), which reads and writes the original realm.
+
+| v2: a debtor wins, the pot pays the creditor first | v2: the last seat stopped paying, the circle closes |
+|---|---|
+| <img src="docs/screenshots/v2-01-netting-history.png" width="400"> | <img src="docs/screenshots/v2-02-closed-circle.png" width="300"> |
+
 ## Live deployment
 
 Network: **Gno.land testnet Onyx** (chain id `onyx-1`, RPC `https://rpc.onyx.testnets.gno.land:443`).
 
 | | Path | Deploy tx (height) |
 |---|---|---|
-| Realm | [`gno.land/r/g19py87s5zn89dm6h2xy7q6la27ckza7f3jdw56y/arisanku`](https://onyx.testnets.gno.land/r/g19py87s5zn89dm6h2xy7q6la27ckza7f3jdw56y/arisanku) | `ZHtC4AQuF4yWJJ8k9p1cdNkxQmFnOI9kytf5GTe7Twk=` (1453893) |
+| **Realm v2** (current rules, web app default) | [`gno.land/r/g19py87s5zn89dm6h2xy7q6la27ckza7f3jdw56y/arisanku/v2`](https://onyx.testnets.gno.land/r/g19py87s5zn89dm6h2xy7q6la27ckza7f3jdw56y/arisanku/v2) | `+Ly+akKLtfcstA79BXXW2c/kREevPpO3fSwDfYrW59c=` (1539099) |
+| Realm v1 (as submitted, unchanged) | [`gno.land/r/g19py87s5zn89dm6h2xy7q6la27ckza7f3jdw56y/arisanku`](https://onyx.testnets.gno.land/r/g19py87s5zn89dm6h2xy7q6la27ckza7f3jdw56y/arisanku) | `ZHtC4AQuF4yWJJ8k9p1cdNkxQmFnOI9kytf5GTe7Twk=` (1453893) |
 | Package | [`gno.land/p/g19py87s5zn89dm6h2xy7q6la27ckza7f3jdw56y/arisan/v0`](https://onyx.testnets.gno.land/p/g19py87s5zn89dm6h2xy7q6la27ckza7f3jdw56y/arisan/v0) | `28hMukEeUfETNcJVr5G+I0WDG1u4+C9JW9Vl/gU4q0A=` (1453867) |
 
-Useful pages: [source](https://onyx.testnets.gno.land/r/g19py87s5zn89dm6h2xy7q6la27ckza7f3jdw56y/arisanku$source) · [functions / actions](https://onyx.testnets.gno.land/r/g19py87s5zn89dm6h2xy7q6la27ckza7f3jdw56y/arisanku$help) · [start a circle](https://onyx.testnets.gno.land/r/g19py87s5zn89dm6h2xy7q6la27ckza7f3jdw56y/arisanku:new) · [how it works](https://onyx.testnets.gno.land/r/g19py87s5zn89dm6h2xy7q6la27ckza7f3jdw56y/arisanku:how)
+Useful pages (v2): [source](https://onyx.testnets.gno.land/r/g19py87s5zn89dm6h2xy7q6la27ckza7f3jdw56y/arisanku/v2$source) · [functions / actions](https://onyx.testnets.gno.land/r/g19py87s5zn89dm6h2xy7q6la27ckza7f3jdw56y/arisanku/v2$help) · [start a circle](https://onyx.testnets.gno.land/r/g19py87s5zn89dm6h2xy7q6la27ckza7f3jdw56y/arisanku/v2:new) · [how it works](https://onyx.testnets.gno.land/r/g19py87s5zn89dm6h2xy7q6la27ckza7f3jdw56y/arisanku/v2:how)
 
-### Demo data on chain (real transactions, 5 wallets)
+### Demo data on v2 (2026-12-01, 27 transactions)
 
 | Circle | Setup | What it shows | State |
 |---|---|---|---|
-| [#1 Arisan Keluarga RT 09](https://muhamadrizki025.github.io/arisanku/web/#/c/1) | 3 members · 0.5 GNOT · Giliran · 2-min rounds | full happy path with `gnokey`: 9 payments, 3 draws, 3 × 1.5 GNOT paid out | ✅ finished |
-| [#2 Arisan Kantor Lt 3](https://muhamadrizki025.github.io/arisanku/web/#/c/2) | 4 members · 1 GNOT · Kocok · 3-min rounds | Dewi misses round 2 → Draw rejected before the deadline, accepted after → debt to the winner → settled with `PayDebt` → Dewi is eligible again and wins round 3; rounds 3–4 were played through the web app | ✅ finished (4 winners) |
-| [#3 Arisan Gnome Tavern](https://muhamadrizki025.github.io/arisanku/web/#/c/3) | 5 seats · 0.25 GNOT · Giliran · weekly | **open: judges can join it** | 🟢 open 2/5 |
-| [#4 Arisan Warung Kopi](https://muhamadrizki025.github.io/arisanku/web/#/c/4) | 3 members · 0.5 GNOT · Kocok · 1-hour rounds | created, joined, paid and drawn **entirely through the web app** (15 transactions) | ✅ finished |
+| [#1 Arisan Netting Demo](https://muhamadrizki025.github.io/arisanku/web/#/c/1) | 3 members · 0.2 GNOT · Giliran · 1-min rounds | Budi misses round 1 → debt to Rizki → debt-free Ayu wins round 2 → Budi wins round 3 and **0.2 GNOT of his 0.6 GNOT pot goes straight to Rizki** (`Draw` tx `uYhWqwYxyAsVzPmmOi+JdD91AJdGGwXJU/HQX6Q/Imc=`) | ✅ finished |
+| [#2 Arisan Ghost Seat](https://muhamadrizki025.github.io/arisanku/web/#/c/2) | 2 members · 0.1 GNOT · Giliran · 1-min rounds | Cici wins round 1, Dewi never pays again → Cici's payment refunded 3 times → **closed** (`Draw` tx `dSTwzJANApIgoKwwsdweILqKamps0mjESi/1coaW5eE=`) | 🔒 closed |
+| [#3 Arisan Teman Rizki](https://muhamadrizki025.github.io/arisanku/web/#/c/3) | 5 seats · 0.5 GNOT · Kocok · daily | **open: judges and friends can join** ([Indonesian join guide](docs/JOIN_GUIDE_ID.md)) | 🟢 open |
 
-58 successful transactions so far (2 deploys + 56 calls), 25 of them sent through the web app. 24 GNOT has been paid to winners (`TotalPaidOut()`), plus 1 GNOT of settled debt forwarded to its creditor. Each circle's page links its gnoweb view; every tx hash below opens on [Gnoscan](https://gnoscan.io/realms/details?path=gno.land%2Fr%2Fg19py87s5zn89dm6h2xy7q6la27ckza7f3jdw56y%2Farisanku&chainId=onyx-1).
+All v2 transaction hashes are in [`docs/TX_LOG_V2.md`](docs/TX_LOG_V2.md).
+
+### Demo data on v1 (2026-11-27/28, real transactions, 5 wallets)
+
+| Circle | Setup | What it shows | State |
+|---|---|---|---|
+| [#1 Arisan Keluarga RT 09](https://muhamadrizki025.github.io/arisanku/web/?v=1#/c/1) | 3 members · 0.5 GNOT · Giliran · 2-min rounds | full happy path with `gnokey`: 9 payments, 3 draws, 3 × 1.5 GNOT paid out | ✅ finished |
+| [#2 Arisan Kantor Lt 3](https://muhamadrizki025.github.io/arisanku/web/?v=1#/c/2) | 4 members · 1 GNOT · Kocok · 3-min rounds | Dewi misses round 2 → Draw rejected before the deadline, accepted after → debt to the winner → settled with `PayDebt` → Dewi is eligible again and wins round 3; rounds 3–4 were played through the web app | ✅ finished (4 winners) |
+| [#3 Arisan Gnome Tavern](https://muhamadrizki025.github.io/arisanku/web/?v=1#/c/3) | 5 seats · 0.25 GNOT · Giliran · weekly | open; the first outside wallet (`g1yuds…hvdy`, "John") joined it | 🟢 open 3/5 |
+| [#4 Arisan Warung Kopi](https://muhamadrizki025.github.io/arisanku/web/?v=1#/c/4) | 3 members · 0.5 GNOT · Kocok · 1-hour rounds | created, joined, paid and drawn **entirely through the web app** (15 transactions) | ✅ finished |
+
+58 successful transactions on v1 (2 deploys + 56 calls), 25 of them sent through the web app. 24 GNOT has been paid to winners (`TotalPaidOut()`), plus 1 GNOT of settled debt forwarded to its creditor. Each circle's page links its gnoweb view; every tx hash below opens on [Gnoscan](https://gnoscan.io/realms/details?path=gno.land%2Fr%2Fg19py87s5zn89dm6h2xy7q6la27ckza7f3jdw56y%2Farisanku&chainId=onyx-1).
 
 <details>
 <summary>First 33 transactions, sent with gnokey (tx hashes)</summary>
@@ -137,7 +186,7 @@ Useful pages: [source](https://onyx.testnets.gno.land/r/g19py87s5zn89dm6h2xy7q6l
 
 **Live:** https://muhamadrizki025.github.io/arisanku/ (source in [`web/`](web), served by GitHub Pages from `main`).
 
-A mobile-first client for people who have never seen gnoweb: open the link from a WhatsApp group, connect Adena, join, pay, draw. No backend and no build step: three static files that talk to the chain.
+It reads and writes **realm v2** by default; add `?v=1` (or use the *v1 archive* card on the home page) to open the original v1 realm. A mobile-first client for people who have never seen gnoweb: open the link from a WhatsApp group, connect Adena, join, pay, draw. No backend and no build step: three static files that talk to the chain.
 
 | | How |
 |---|---|
@@ -203,13 +252,34 @@ The `Pay` function as gnoweb shows it, with its documentation: [`docs/screenshot
 ## Try it in 2 minutes
 
 1. Install [Adena](https://adena.app), switch it to the Onyx testnet (`onyx-1`; the app offers to switch for you) and get testnet GNOT from the [Onyx faucet](https://faucet.gno.land).
-2. Open [circle #3 "Arisan Gnome Tavern"](https://muhamadrizki025.github.io/arisanku/web/#/c/3) in the web app, press **Connect Adena**, then **Join this circle**. Or [start your own circle](https://muhamadrizki025.github.io/arisanku/web/#/new) with a short round length and send the link to a friend.
+2. Open [circle #3 "Arisan Teman Rizki"](https://muhamadrizki025.github.io/arisanku/web/#/c/3) in the web app (v2; the v1 circle [#3 "Arisan Gnome Tavern"](https://muhamadrizki025.github.io/arisanku/web/?v=1#/c/3) also still has seats), press **Connect Adena**, then **Join this circle**. Or [start your own circle](https://muhamadrizki025.github.io/arisanku/web/#/new) with a short round length and send the link to a friend.
 3. When the circle starts, press **Pay** (the exact iuran is attached for you), then **Draw** once everyone has paid or the deadline has passed. The winner receives the pot in that same transaction.
 4. Open any member to see their trust score.
 
-Prefer no extra frontend? The same steps work in gnoweb: [circle #3](https://onyx.testnets.gno.land/r/g19py87s5zn89dm6h2xy7q6la27ckza7f3jdw56y/arisanku:circle/3) · [start a circle](https://onyx.testnets.gno.land/r/g19py87s5zn89dm6h2xy7q6la27ckza7f3jdw56y/arisanku:new).
+Prefer no extra frontend? The same steps work in gnoweb: [circle #3](https://onyx.testnets.gno.land/r/g19py87s5zn89dm6h2xy7q6la27ckza7f3jdw56y/arisanku/v2:circle/3) · [start a circle](https://onyx.testnets.gno.land/r/g19py87s5zn89dm6h2xy7q6la27ckza7f3jdw56y/arisanku/v2:new).
 
 ## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Clients
+    W["Web app (GitHub Pages)<br/>static HTML/CSS/JS"]
+    G["gnoweb<br/>Render() + $help tx links"]
+    K["gnokey / bots"]
+  end
+  A["Adena wallet"]
+  subgraph Chain["Gno.land onyx-1"]
+    R["realm r/…/arisanku/v2<br/>circles · debts · reputation<br/>GNOT escrow"]
+    P["package p/…/arisan/v0<br/>modes · entropy · PickWinner · SVG wheel"]
+    B["banker (native GNOT)"]
+  end
+  W -- "vm/qeval CircleJSON, TrustScore<br/>vm/qrender history, debts" --> R
+  W -- "DoContract /vm.m_call<br/>Join · Pay + send · Draw · PayDebt" --> A --> R
+  G --> R
+  K -- "maketx call" --> R
+  R -- imports --> P
+  R -- "RealmSend: pot → winner,<br/>debt → creditor, refunds" --> B
+```
 
 ```
 repo/
@@ -219,11 +289,16 @@ repo/
 │   │                                 #   PickWinner, FormatGNOT, ShortAddr, ProgressBar
 │   ├── wheel.gno                     #   Wheel / WheelImage: SVG arisan wheel (data: URI image)
 │   └── arisan_test.gno               #   8 tests
-├── r/arisanku/                       # the realm (state + money)
+├── r/arisanku/                       # realm v1 (as submitted, deployed, unchanged)
 │   ├── arisanku.gno                  #   Circle / Member / Debt / Reputation, crossing functions,
 │   │                                 #   read APIs, guards
 │   ├── render.gno                    #   gnoweb UI: home, circle/{id}, member/{addr}, new, how
-│   └── arisanku_test.gno             #   9 tests (lifecycle, guards, debts, kocok, render/JSON)
+│   ├── arisanku_test.gno             #   9 tests (lifecycle, guards, debts, kocok, render/JSON)
+│   └── v2/                           # realm v2 (current rules, web app default)
+│       ├── arisanku.gno              #   + debt netting, MaxRollovers close, refund-safe reputation,
+│       │                             #     caller-independent Kocok seed, RulesVersion()
+│       ├── render.gno                #   + closed status, netted amounts in history
+│       └── arisanku_test.gno         #   17 tests (v1's 9, adapted, + 8 new) with solvency checks
 ├── web/                              # static web app (GitHub Pages), no build step
 │   ├── index.html · style.css        #   mobile-first layout, ID/EN
 │   ├── app.js                        #   RPC reads (vm/qeval, vm/qrender) + Adena DoContract writes
@@ -233,7 +308,7 @@ repo/
 
 **Package `gno.land/p/…/arisan/v0`** keeps no state, so any realm can reuse it with its own storage, token or rules (a GRC20 arisan, a DAO-run arisan, a savings-goal app).
 
-**Realm `gno.land/r/…/arisanku`** stores everything in `avl.Tree`s: `circles` and `debts` (zero-padded ids), `reps` and `memberships` (by address).
+**Realm `gno.land/r/…/arisanku/v2`** (and v1 before it) stores everything in `avl.Tree`s: `circles` and `debts` (zero-padded ids), `reps` and `memberships` (by address).
 
 | Crossing function | Who | What |
 |---|---|---|
@@ -250,16 +325,32 @@ repo/
 | `CircleJSON(id) string` | JSON summary of a circle (members, paid, won_round, open_debts, deadline) |
 | `TrustScore(addr) int` | 0–100 reputation score (50 for new addresses) |
 | `CircleCount() int` / `TotalPaidOut() int64` | global stats |
+| `RulesVersion() string` | `"2.0.0"` (v2 only) |
 | `Render(path)` | gnoweb pages: `""`, `circle/{id}`, `member/{addr}`, `new`, `how` |
 
-**Round decision (`Draw`)**
+**Round decision (`Draw`, v2)**
 
-1. Fold the draw's height and time into the circle's entropy.
-2. Candidates = members who **paid** this round, **haven't won** yet and have **no open debt** in this circle.
-3. No candidate → refund every payer, mark non-payers as missed, repeat the round with a new deadline (funds never get stuck).
-4. Otherwise pick the winner (`Giliran`: first candidate in join order; `Kocok`: `candidates[seed mod n]`), send the whole pot with `BankerTypeRealmSend`, record a `Debt` for every non-payer (creditor = winner), append the round to the public history, and start the next round or finish the circle.
+1. Seed = `SHA-256(circle entropy ‖ "draw" ‖ round ‖ #history)`. The circle entropy already folds in the creation, every join and every payment (payer, height, time); nothing about the `Draw` call itself goes in.
+2. Candidates = members who **paid** this round and **haven't won** yet, debt-free ones first. Only if no debt-free member paid do indebted payers become candidates.
+3. No candidate → refund every payer (and undo the on-time/late credit), mark non-payers as missed, repeat the round with a new deadline. After `MaxRollovers` (3) such rounds in a row the circle is `closed`.
+4. Otherwise pick the winner (`Giliran`: first candidate in join order; `Kocok`: `candidates[seed mod n]`). If the winner has open debts in this circle, pay them to their creditors from the pot (oldest first), then send the rest to the winner with `BankerTypeRealmSend`. Record a `Debt` for every non-payer (creditor = winner), append the round to the public history, and start the next round or finish the circle.
 
-## Security notes
+## Security and threat model
+
+| Threat | Who | Mitigation | Test / evidence |
+|---|---|---|---|
+| Organiser runs off with the pot | creator | No organiser holds funds: the realm escrows each round and pays out in the deciding tx. The creator's only powers are `Start` early and `Cancel` before start (nothing is held then). | `TestJoinLeaveStartCancel`, `TestGiliranFullLifecycle` |
+| Fake payment (coins never reached the realm) | any caller, an intermediate realm, a `maketx run` script | `Pay`/`PayDebt` require `cur.Previous().IsUserCall()` **and** exactly one coin of exactly the expected `ugnot` amount in `OriginSend`. | `TestPayGuards`, `TestPayRejectsIntermediateRealm` |
+| Caller spoofing | another realm | every crossing function goes through `callerOf(cur)` (`cur.IsCurrent()`), caller = `cur.Previous().Address()` | all tests |
+| Winner stops paying / member disappears | member | after the deadline anyone can `Draw`; the miss becomes a public debt to that round's winner; debt-free members win first; a debtor's pot settles their debts first; a circle whose remaining seats stop paying closes after 3 refunded rounds | `TestMissedPaymentBecomesDebt`, `TestIndebtedLastMemberWinsWithNetting`, `TestNettingSeveralDebts`, `TestRefundRollsBackReputationAndCloses` |
+| Stuck funds / insolvency | bug | the realm only sends what it holds for the round or what arrived in the same `PayDebt` tx; tests assert `realm balance == Σ held` after every money-moving step | `assertSolvent` in the v2 tests |
+| Trust score farming | member | score only moves on real outcomes; refunded payments are reversed (v2); score clamped 0–100 | `TestRefundRollsBackReputationAndCloses`, `TestTrustScoreBounds` |
+| Kocok manipulation | whoever calls `Draw` | v2 seed ignores the `Draw` call (height, time, caller) | `TestKocokSeedIgnoresDrawCaller` |
+| Kocok manipulation | the last payer, a block proposer | **not fully solved**: the last payer can choose *when* to pay, which changes the seed. Each retry costs them a block and is visible. Use *Giliran* (zero trust) for high-value circles; commit-reveal or a VRF is on the roadmap. | documented in the UI and here |
+| Markdown / HTML / SVG injection | any user text | names and nicknames are whitelisted and length-capped; the SVG wheel escapes text; the web app HTML-escapes all on-chain text | `TestCreateValidation` |
+| Unbounded state / gas | spammer | 2–12 members, 0.1–1,000,000 GNOT iuran, 1 min–31 days rounds; per-circle work is bounded by the member count. Debt lookup iterates the debt tree, fine at testnet scale; a per-circle index is planned before mainnet. | `TestCreateValidation` |
+
+**Notes**
 
 - **Inbound payments are verified the way the Gno docs require.** `Pay` and `PayDebt` first assert `cur.Previous().IsUserCall()`, then check `unsafe.OriginSend()` contains *exactly one* coin of *exactly* the expected `ugnot` amount. The pair matters: only for a direct user call is `OriginSend` guaranteed to have landed on this realm. Coins routed through an intermediate realm or a `maketx run` script are rejected; `TestPayRejectsIntermediateRealm` covers this with an attacker code realm.
 - **Spoofing guard.** Every crossing function goes through `callerOf(cur)`, which panics unless `cur.IsCurrent()`, and identifies the caller as `cur.Previous().Address()`.
@@ -267,7 +358,7 @@ repo/
 - **No stuck funds.** No-eligible-winner rounds refund payers; circles hold nothing before they start, so `Cancel`/`Leave` need no refunds.
 - **Injection-safe UI.** Circle names and nicknames are whitelisted (letters, digits, space and `- _ . , ' & !`, length-capped) instead of trying to escape markdown, HTML and SVG separately; the SVG wheel additionally HTML-escapes its text.
 - **Bounded state.** 2–12 members, 0.1 to 1,000,000 GNOT iuran, 1 minute to 31 days per round, 6-decimal amounts parsed without floats.
-- **Honest limits.** *Kocok* entropy is not a VRF: the block proposer or the last payer has slight influence. It is documented in the UI, and *Giliran* mode needs zero trust. Native GNOT only for now. This is a testnet demo, not financial advice.
+- **Honest limits.** *Kocok* entropy is not a VRF: the last payer (or a block proposer) has slight influence; since v2 the `Draw` caller has none. *Giliran* mode needs zero trust. Native GNOT only for now. This is a testnet demo, not financial advice, and the code has not had an independent audit.
 
 ## How to test
 
@@ -275,23 +366,26 @@ Requirements: the `gno` CLI (built from [gnolang/gno](https://github.com/gnolang
 
 ```bash
 git clone https://github.com/muhamadrizki025/arisanku && cd arisanku
-gno test ./... -v     # 17 tests: 8 package + 9 realm
+gno test ./... -v     # 34 tests: 8 package + 9 realm v1 + 17 realm v2
 gno lint ./...        # clean
 ```
 
 ```
-ok      ./p/arisan/v0   1.78s
-ok      ./r/arisanku    2.21s
+ok      ./p/arisan/v0     1.92s
+ok      ./r/arisanku      2.61s
+ok      ./r/arisanku/v2   0.87s
 ```
 
-What the realm tests cover: the full Giliran lifecycle with balance checks, input validation, join / leave / start / cancel rules, payment guards (wrong amount, extra coins, double pay, non-member, early draw), the intermediate-realm bypass, missed payment → debt → settle-by-family → debtor can win again, the no-eligible-winner refund path, Kocok "everyone wins exactly once", GNOT parsing, and every Render route plus `CircleJSON`.
+v2 adds: debtor-wins-with-netting (one and several debts), rollover → refund that reverses reputation → close after 3, rollover streak reset, late payment accounting, trust score bounds, Kocok seed independence from the `Draw` caller and block, `RulesVersion`, and `Leave` undoing the join on the member's record. Every new money test ends with the solvency invariant.
+
+What the v1 realm tests cover: the full Giliran lifecycle with balance checks, input validation, join / leave / start / cancel rules, payment guards (wrong amount, extra coins, double pay, non-member, early draw), the intermediate-realm bypass, missed payment → debt → settle-by-family → debtor can win again, the no-eligible-winner refund path, Kocok "everyone wins exactly once", GNOT parsing, and every Render route plus `CircleJSON`.
 
 To click through the UI locally, load both folders with [`gnodev`](https://docs.gno.land) and open the realm path in the browser it starts. The web app is static: `python3 -m http.server -d web` serves it locally against the public Onyx RPC.
 
 ## gnokey cheat-sheet
 
 ```bash
-REALM=gno.land/r/g19py87s5zn89dm6h2xy7q6la27ckza7f3jdw56y/arisanku
+REALM=gno.land/r/g19py87s5zn89dm6h2xy7q6la27ckza7f3jdw56y/arisanku/v2   # v1: drop /v2
 NET="-chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443"
 TX="-gas-fee 50000ugnot -gas-wanted 30000000 -broadcast $NET"   # onyx gas price: 1ugnot per 1000 gas
 
@@ -323,11 +417,13 @@ gnokey query vm/qrender -data "$REALM:circle/1" -remote https://rpc.onyx.testnet
 - [ ] **GRC20 iuran**: stablecoin or community-token circles alongside native GNOT
 - [ ] **Invite-only circles & minimum trust score** to join (gate on `TrustScore`)
 - [ ] **Bidding arisan** (*arisan lelang*): members bid a discount to take the pot early, the discount is shared with the others
+- [x] **Kocok draw independent of the `Draw` caller** (v2)
+- [x] **Every circle terminates**: debt netting + close after 3 refunded rounds (v2)
 - [ ] **Stronger randomness** for Kocok: commit-reveal by members, or a VRF / randomness beacon when one is available on Gno.land
 - [ ] **Notifications**: a small bot that reads the events and pings members (Telegram / WhatsApp) before deadlines
 - [ ] **Profiles via `r/sys/users`** usernames instead of nicknames; shareable circle cards
 - [x] **Mobile-first web app** with Adena wallet connect ([live](https://muhamadrizki025.github.io/arisanku/))
-- [ ] `HistoryJSON` / `DebtsJSON` read APIs in a v1 of the realm, so clients no longer parse `Render` tables
+- [ ] `HistoryJSON` / `DebtsJSON` read APIs and a per-circle debt index, so clients no longer parse `Render` tables
 - [ ] Independent review of the payment paths before real value is held
 
 ## License & credits
